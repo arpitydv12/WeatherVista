@@ -1,118 +1,185 @@
 <!DOCTYPE html>
-<html lang="en" >
-<head>
-  <meta charset="UTF-8">
-  <title>Weather Prediction App</title>
-<script
-      src="https://kit.fontawesome.com/64d58efce2.js"
-      crossorigin="anonymous"
-    ></script><link rel="stylesheet" href="./style.css">
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherVista</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="sky-canvas"></canvas>
 
-</head>
-<body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">&#9680;</span> WeatherVista</div>
 
-<div class="wrapper">
-      <div class="sidebar">
-        <div>
-          <form class="search" id="search">
-            <input type="text" id="query" placeholder="Search..." />
-            <button><i class="fas fa-search"></i></button>
-          </form>
-          <div class="weather-icon">
-            <img id="icon" src="icons/sun/4.png" alt="" />
-          </div>
-          <div class="temperature">
-            <h1 id="temp">0</h1>
-            <span class="temp-unit">°C</span>
-          </div>
-          <div class="date-time">
-            <p id="date-time">Monday, 12:00</p>
-          </div>
-          <div class="divider"></div>
-          <div class="condition-rain">
-            <div class="condition">
-              <i class="fas fa-cloud"></i>
-              <p id="condition">condition</p>
+        <form class="search" id="search" autocomplete="off">
+          <input type="text" id="query" placeholder="Search a city…" />
+          <button type="submit" aria-label="Search">&#8594;</button>
+          <ul id="suggestions" class="suggestions" hidden></ul>
+        </form>
+
+        <button id="locate" class="locate-btn" title="Use my location">&#8982;</button>
+      </header>
+
+      <main class="grid">
+        <!-- Instrument panel: the read-out for right now -->
+        <section class="instrument-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-eyebrow" id="location">Locating…</p>
+              <p class="panel-date" id="date-time">—</p>
             </div>
-            <div class="rain">
-              <i class="fas fa-tint"></i>
-              <p id="rain">perc - 0%</p>
+            <button id="refresh" class="refresh-btn" title="Refresh">&#8635;</button>
+          </div>
+          <p class="updated-text" id="updated-text"></p>
+
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 220 220">
+              <defs>
+                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4c9fe8" />
+                  <stop offset="100%" stop-color="#ffb86b" />
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="110" cy="110" r="96"></circle>
+              <circle
+                id="gaugeProgress"
+                class="gauge-progress"
+                cx="110"
+                cy="110"
+                r="96"
+              ></circle>
+            </svg>
+            <div class="gauge-center">
+              <div>
+                <span id="temp">--</span><sup class="unit" id="unit-label">°C</sup>
+              </div>
+              <p class="condition" id="condition">—</p>
             </div>
           </div>
-        </div>
-        <div class="location">
-          <div class="location-icon">
-            <i class="fas fa-map-marker-alt"></i>
+
+          <div class="range-readout">
+            <span id="temp-min">--°</span>
+            <span class="range-label">today's range</span>
+            <span id="temp-max">--°</span>
           </div>
-          <div class="location-text">
-            <p id="location">location</p>
+
+          <div class="unit-toggle" role="group" aria-label="Temperature unit">
+            <button class="celcius active" data-unit="c">°C</button>
+            <button class="fahrenheit" data-unit="f">°F</button>
           </div>
-        </div>
-      </div>
-      <div class="main">
-        <nav>
-          <ul class="options">
-            <button class="hourly">today</button>
-            <button class="week active">week</button>
-          </ul>
-          <ul class="options units">
-            <button class="celcius active">°C</button>
-            <button class="fahrenheit">°F</button>
-          </ul>
-        </nav>
-        <div class="cards" id="weather-cards"></div>
-        <div class="highlights">
-          <h2 class="heading">today's highlights</h2>
-          <div class="cards">
-            <div class="card2">
-              <h4 class="card-heading">UV Index</h4>
-              <div class="content">
-                <p class="uv-index">0</p>
-                <p class="uv-text">Low</p>
+
+          <div class="quick-stats">
+            <div><span>Feels like</span><strong id="feels-like">--</strong></div>
+            <div><span>Precipitation</span><strong id="rain">--</strong></div>
+            <div><span>Pressure</span><strong id="pressure">--</strong></div>
+          </div>
+        </section>
+
+        <!-- Data deck: forecast + instrument readouts -->
+        <section class="data-deck">
+          <nav class="deck-tabs">
+            <div class="tabs">
+              <button class="hourly" data-span="hourly">Hourly</button>
+              <button class="week active" data-span="week">7-Day</button>
+            </div>
+          </nav>
+
+          <div class="forecast-track" id="weather-cards"></div>
+
+          <div class="instrument-grid">
+            <div class="icard">
+              <h4>UV Index</h4>
+              <div class="ic-value"><span id="uv-index">0</span></div>
+              <p class="ic-sub" id="uv-text">Low</p>
+            </div>
+
+            <div class="icard">
+              <h4>Wind Speed</h4>
+              <div class="ic-value"><span id="wind-speed">0</span><span class="ic-sub">km/h</span></div>
+              <p class="ic-sub" id="wind-status">Calm</p>
+            </div>
+
+            <div class="icard" style="align-items: center;">
+              <h4 style="align-self: flex-start;">Wind Direction</h4>
+              <svg class="compass" id="compass" viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(240,244,250,0.16)" stroke-width="1.5" />
+                <g id="compassNeedle" transform="rotate(0 30 30)">
+                  <polygon points="30,8 34,30 30,52 26,30" fill="#4c9fe8" />
+                </g>
+                <text x="30" y="6" text-anchor="middle" font-size="6" fill="#9aaec7">N</text>
+              </svg>
+              <p class="ic-sub" id="wind-dir-text" style="align-self: center;">--°</p>
+            </div>
+
+            <div class="icard">
+              <h4>Sunrise &amp; Sunset</h4>
+              <svg class="sun-arc" viewBox="0 0 200 60">
+                <path d="M10,55 A90,90 0 0 1 190,55" fill="none" stroke="rgba(240,244,250,0.16)" stroke-width="2" />
+                <circle id="sunDot" cx="10" cy="55" r="5" fill="#ffb86b" />
+              </svg>
+              <div class="sun-times">
+                <span id="sun-rise">--:--</span>
+                <span id="sun-set">--:--</span>
               </div>
             </div>
-            <div class="card2">
-              <h4 class="card-heading">Wind Status</h4>
-              <div class="content">
-                <p class="wind-speed">0</p>
-                <p>km/h</p>
-              </div>
+
+            <div class="icard">
+              <h4>Humidity</h4>
+              <div class="ic-value"><span class="humidity">0</span><span class="ic-sub">%</span></div>
+              <p class="ic-sub humidity-status">Normal</p>
             </div>
-            <div class="card2">
-              <h4 class="card-heading">Sunrise & Sunset</h4>
-              <div class="content">
-                <p class="sun-rise">0</p>
-                <p class="sun-set">0</p>
-              </div>
+
+            <div class="icard">
+              <h4>Visibility</h4>
+              <div class="ic-value"><span class="visibilty">0</span><span class="ic-sub">km</span></div>
+              <p class="ic-sub visibilty-status">Normal</p>
             </div>
-            <div class="card2">
-              <h4 class="card-heading">Humidity</h4>
-              <div class="content">
-                <p class="humidity">0</p>
-                <p class="humidity-status">Normal</p>
-              </div>
+
+            <div class="icard">
+              <h4>Dew Point</h4>
+              <div class="ic-value"><span id="dew-point">0</span><span class="ic-sub" id="dew-unit">°C</span></div>
+              <p class="ic-sub" id="dew-status">Comfortable</p>
             </div>
-            <div class="card2">
-              <h4 class="card-heading">Visibility</h4>
-              <div class="content">
-                <p class="visibilty">0</p>
-                <p class="visibilty-status">Normal</p>
-              </div>
+
+            <div class="icard" style="align-items: center;">
+              <h4 style="align-self: flex-start;">Cloud Cover</h4>
+              <svg class="cloud-ring" viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(240,244,250,0.12)" stroke-width="6" />
+                <circle
+                  id="cloudRing"
+                  cx="30"
+                  cy="30"
+                  r="24"
+                  fill="none"
+                  stroke="#4c9fe8"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                  transform="rotate(-90 30 30)"
+                ></circle>
+              </svg>
+              <p class="ic-sub" id="cloud-cover-text" style="align-self: center;">0%</p>
             </div>
-            <div class="card2">
-              <h4 class="card-heading">Air Quality</h4>
-              <div class="content">
-                <p class="air-quality">0</p>
-                <p class="air-quality-status">Normal</p>
-              </div>
+
+            <div class="icard" style="align-items: center;">
+              <h4 style="align-self: flex-start;">Moon Phase</h4>
+              <div class="moon-icon" id="moonIcon"></div>
+              <p class="ic-sub" id="moon-phase-text" style="align-self: center;">—</p>
             </div>
           </div>
-        </div>
-        <p class="credits">Weather Prediction App by <a href="https://github.com/wasimtikki120">Mohammad Wasim Tikki</a></p>
-      </div>
+        </section>
+      </main>
+
+      <p class="credits">
+        Weather data via Visual Crossing · WeatherVista, redesigned from the original by
+        <a href="https://github.com/arpitydv12" target="_blank" rel="noopener">Arpit Yadav</a>
+      </p>
     </div>
 
-  <script  src="./script.js"></script>
+    <div id="toast" class="toast"></div>
 
-</body>
+    <script src="./cities.js"></script>
+    <script src="./script.js"></script>
+  </body>
 </html>

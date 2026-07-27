@@ -4,6 +4,8 @@
 
 Welcome to WeatherVista, a cutting-edge and user-friendly weather prediction app. WeatherVista not only provides accurate weather forecasts but also offers an engaging and intuitive user experience.
 
+Built and maintained by Arpit Yadav.
+
 ### Features:
 
 - **Responsive Design:** Enjoy a seamless experience across various devices with WeatherVista's responsive UI.
@@ -42,7 +44,7 @@ Feel free to customize and use it in your projects.
 
 ## Author
 
-[Mohammad Wasim Tikki](https://github.com/wasimtikki120)
+[Arpit Yadav](https://github.com/arpitydv12)
 
 ## Contribution
 
@@ -54,4 +56,4 @@ If you encounter any issues or have suggestions, [open an issue](https://github.
 
 ## About
 
-WeatherVista is the result of a passion for creating user-friendly applications that empower individuals to make informed decisions. Inspired by a love for technology and the desire to simplify weather information, Mohammad Wasim Tikki set out to develop a weather app that seamlessly integrates accuracy with an engaging user experience. Join us in exploring the world of WeatherVista!
+WeatherVista is the result of a passion for creating user-friendly applications that empower individuals to make informed decisions. Inspired by a love for technology and the desire to simplify weather information, Arpit Yadav set out to develop a weather app that seamlessly integrates accuracy with an engaging user experience. Join us in exploring the world of WeatherVista!
